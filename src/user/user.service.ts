@@ -4,24 +4,24 @@ import {
   Injectable,
   Logger,
   OnModuleInit,
-} from '@nestjs/common';
-import { PrismaClient, User } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+} from "@nestjs/common";
+import { PrismaClient, User } from "@prisma/client";
+import * as bcrypt from "bcrypt";
 import {
   CreateUserDto,
   UserPaginationDto,
   UpdateUserDto,
   ChangePasswordDto,
   EmailDto,
-} from './dto';
+} from "./dto";
 
 @Injectable()
 export class UserService extends PrismaClient implements OnModuleInit {
-  private readonly logger = new Logger('UserService');
+  private readonly logger = new Logger("UserService");
 
   async onModuleInit() {
     await this.$connect();
-    this.logger.log('UserService run');
+    this.logger.log("UserService run");
   }
 
   async create(createUserDto: CreateUserDto) {
@@ -35,12 +35,12 @@ export class UserService extends PrismaClient implements OnModuleInit {
       delete (newUser as Partial<User>).is_active;
       return {
         user: newUser,
-        token: 'abd',
+        token: "abd",
       };
     } catch (error) {
       throw new HttpException(
         `Error creating User ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -51,11 +51,11 @@ export class UserService extends PrismaClient implements OnModuleInit {
     try {
       const newUser = await this.user.create({
         data: {
-          first_name: 'Administrator',
-          second_name: 'Admin',
-          email: 'admin@correo.com',
-          password: bcrypt.hashSync('A123456b', 10),
-          role: 'ADMIN',
+          first_name: "Administrator",
+          second_name: "Admin",
+          email: "admin@correo.com",
+          password: bcrypt.hashSync("A123456b", 10),
+          role: "ADMIN",
         },
       });
       delete (newUser as Partial<User>).password;
@@ -65,12 +65,12 @@ export class UserService extends PrismaClient implements OnModuleInit {
       delete (newUser as Partial<User>).is_active;
       return {
         user: newUser,
-        token: 'abd',
+        token: "abd",
       };
     } catch (error) {
       throw new HttpException(
         `Error creating User ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -106,10 +106,10 @@ export class UserService extends PrismaClient implements OnModuleInit {
           },
           orderBy: [
             {
-              second_name: 'asc',
+              second_name: "asc",
             },
             {
-              first_name: 'asc',
+              first_name: "asc",
             },
           ],
         }),
@@ -122,7 +122,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     } catch (error) {
       throw new HttpException(
         `Error updating User ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -158,10 +158,10 @@ export class UserService extends PrismaClient implements OnModuleInit {
         },
         orderBy: [
           {
-            second_name: 'asc',
+            second_name: "asc",
           },
           {
-            first_name: 'asc',
+            first_name: "asc",
           },
         ],
       }),
@@ -176,7 +176,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
   async findOne(
     id: string,
     deletePwd: boolean = true,
-    isInactive: boolean = false,
+    isInactive: boolean = false
   ) {
     try {
       const user = await this.user.findFirst({
@@ -194,13 +194,13 @@ export class UserService extends PrismaClient implements OnModuleInit {
       });
 
       if (!user)
-        throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+        throw new HttpException("User not found", HttpStatus.NOT_FOUND);
 
       return user;
     } catch (error) {
       throw new HttpException(
         `Error reading User by id ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -220,13 +220,13 @@ export class UserService extends PrismaClient implements OnModuleInit {
       });
 
       if (!user)
-        throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+        throw new HttpException("User not found", HttpStatus.NOT_FOUND);
 
       return user;
     } catch (error) {
       throw new HttpException(
         `Error reading User by email ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -248,7 +248,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     } catch (error) {
       throw new HttpException(
         `Error setting User as inactive ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -262,7 +262,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
       });
 
       if (!user)
-        throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+        throw new HttpException("User not found", HttpStatus.NOT_FOUND);
 
       const updatedUser = this.user.update({
         data: updateUserDto,
@@ -278,7 +278,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     } catch (error) {
       throw new HttpException(
         `Error updating User ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -291,8 +291,8 @@ export class UserService extends PrismaClient implements OnModuleInit {
 
       if (!bcrypt.compareSync(oldPassword, user.password))
         throw new HttpException(
-          'User/Password not valid',
-          HttpStatus.NOT_FOUND,
+          "User/Password not valid",
+          HttpStatus.NOT_FOUND
         );
 
       await this.user.update({
@@ -312,7 +312,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     } catch (error) {
       throw new HttpException(
         `Error changing User password ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
@@ -321,7 +321,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     try {
       const updatedUsers = await this.user.updateMany({
         data: {
-          password: bcrypt.hashSync('A123456b', 10),
+          password: bcrypt.hashSync("A123456b", 10),
         },
       });
 
@@ -329,7 +329,7 @@ export class UserService extends PrismaClient implements OnModuleInit {
     } catch (error) {
       throw new HttpException(
         `Error updating User password ${error}`,
-        HttpStatus.BAD_REQUEST,
+        HttpStatus.BAD_REQUEST
       );
     }
   }
